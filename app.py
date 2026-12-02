@@ -6,6 +6,7 @@ st.set_page_config(page_title="Dashboard", layout="wide")
 page = st.navigation([
     st.Page("app_pages/overview.py", title="Average Days in Each Stage", icon="📊", default=True),
     st.Page("app_pages/page_2.py", title="page 2", icon="📊"),
+    st.Page("app_pages/regional_analysis.py", title="Regional Analysis", icon="📊"),
 ])
 
 bounds = run_query("""
