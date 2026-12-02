@@ -3,8 +3,13 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from pydoc import text
+from turtle import pd, st
 
 from dotenv import load_dotenv
+from sqlalchemy.exc import OperationalError
+
+from db import get_engine
 
 
 @dataclass(frozen=True)
@@ -31,3 +36,5 @@ def get_settings() -> Settings:
         as_of_date=os.environ.get("AS_OF_DATE", "2026-10-31"),
         postcodes_offline_file=os.environ.get("POSTCODES_OFFLINE_FILE") or None,
     )
+
+
