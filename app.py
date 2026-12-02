@@ -3,37 +3,37 @@ from db import run_query
 
 st.set_page_config(page_title="Dashboard", layout="wide")
 
-st.title("InsureCraft ETL Dashboard")
+page = st.navigation([
+    st.Page("app_pages/overview.py", title="Average Days in Each Stage", icon="📊", default=True),
+    st.Page("app_pages/page_2.py", title="page 2", icon="📊"),
+])
 
 bounds = run_query("""
-    SELECT *
+    SELECT 
+        MIN(year) AS first_year,
+        MAX(year) AS last_year
     FROM w4_g3.stage_bottlenecks
 """)
+first_year = bounds["first_year"][0]
+last_year = bounds["last_year"][0]
 
-region = bounds["region"].unique().tolist()
-peril = bounds["peril"].unique().tolist()
-stage = bounds["stage"].unique().tolist()
+peril = run_query("SELECT DISTINCT peril FROM w4_g3.stage_bottlenecks")["peril"].tolist()
+region = run_query("SELECT DISTINCT region FROM w4_g3.stage_bottlenecks")["region"].tolist()
 
 with st.sidebar:
     st.header("Filters")
-    region = st.multiselect("Region", region, placeholder="All regions")
-    peril = st.multiselect("Peril", peril, placeholder="All perils")
-    stage = st.multiselect("Stage", stage, placeholder="ALL stages")
-    year = st.slider("Year", min_value=2019, max_value=2026, value=(2019, 2026))
+    picked_region = st.multiselect("Region", region, placeholder="All regions")
+    picked_peril = st.multiselect("Peril", peril, placeholder="All perils")
+    picked_year = st.slider("Year", min_value=first_year, max_value=last_year, value=(first_year, last_year))
 
-stage_avg_day = run_query("""
-    SELECT 
-        stage,
-        avg(avg_days) AS average_days
-    FROM w4_g3.stage_bottlenecks
-    GROUP BY stage
-""")
+st.session_state["filters"] = {
+    "region": picked_region or region,
+    "peril": picked_peril or peril,
+    "year": picked_year or list(range(first_year, last_year + 1))
+}
 
-# Approved = stage_avg_day["region"].unique().tolist()
-# Paid = stage_avg_day["peril"].unique().tolist()
-# Declined = stage_avg_day["stage"].unique().tolist()
-# Notified = stage_avg_day["year"].unique().tolist()
-# Reopened = stage_avg_day["year"].unique().tolist()
-# Assessed = stage_avg_day["year"].unique().tolist()
+page.run()
 
-st.bar_chart(stage_avg_day, x="stage", y="average_days", horizontal=False, sort="-average_days")
+
+
+
