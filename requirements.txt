@@ -1,0 +1,9 @@
+pandas>=2.2
+SQLAlchemy>=2.0
+psycopg[binary]>=3.1
+requests>=2.31
+python-dotenv>=1.0
+pytest>=8.0
+streamlit>=1.40
+# Optional, only to run the Spark tests locally (needs Java). Databricks provides its own Spark.
+# pyspark>=3.5
