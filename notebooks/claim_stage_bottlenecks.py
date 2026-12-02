@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # InsureCraft: where do claims get stuck?
 # MAGIC Week 4 through-line project. Spark reads ~3 million claim events, works out how long each claim spent in every
@@ -20,7 +24,7 @@
 # COMMAND ----------
 
 dbutils.widgets.text("volume_path", "/Volumes/workspace/default/insurecraft")
-dbutils.widgets.dropdown("data", "2019 only", ["2019 only", "all years"])
+dbutils.widgets.dropdown("data", "all years", ["2019 only", "all years"])
 VOLUME = dbutils.widgets.get("volume_path")
 DATA = dbutils.widgets.get("data")
 AS_OF = "2026-10-31 23:59:59"
@@ -64,6 +68,9 @@ display(events.limit(10))
 def clean_events(events: DataFrame) -> DataFrame:
     """Drop duplicate events (same event_id) and events with no timestamp."""
     # TODO 1: replace the line below
+
+    events = events.dropDuplicates(["event_id"]).filter(F.col("event_ts").isNotNull())
+
     return events
 
 # COMMAND ----------
@@ -127,6 +134,13 @@ display(durations.limit(20))
 def join_summary(durations: DataFrame, summary: DataFrame) -> DataFrame:
     """Add region and peril from claims_summary to every stage visit."""
     # TODO 2: replace the line below
+    durations = (durations
+        .join(summary.select("claim_id", "region", "peril"), "claim_id", "inner")
+        .withColumn("region", F.when(F.col("region").isNull(), "Unknown").otherwise(F.col("region")))
+    )
+
+
+
     return durations
 
 # COMMAND ----------
@@ -171,6 +185,17 @@ print(f"✓ {got_claims:,} claims joined")
 def aggregate_bottlenecks(joined: DataFrame) -> DataFrame:
     """One row per region, peril, stage and year, with claim counts and days in stage."""
     # TODO 3: replace the line below
+    joined = (joined
+        .withColumn("year", F.year("stage_start"))
+        .groupBy("region", "peril", "stage", "year")
+        .agg(
+            F.count("claim_id").alias("claims"),
+            F.avg("days_in_stage").alias("avg_days"),
+            F.percentile_approx("days_in_stage", 0.5).alias("median_days"),
+            F.percentile_approx("days_in_stage", 0.90).alias("p90_days"),
+            F.sum(F.when(F.col("still_in_stage"), "1").otherwise("0")).alias("still_in_stage"),
+        )
+    )
     return joined
 
 # COMMAND ----------

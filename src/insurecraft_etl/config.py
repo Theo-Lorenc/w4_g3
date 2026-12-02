@@ -9,7 +9,7 @@ from turtle import pd, st
 from dotenv import load_dotenv
 from sqlalchemy.exc import OperationalError
 
-from db import get_engine
+from app.db import get_engine
 
 
 @dataclass(frozen=True)
