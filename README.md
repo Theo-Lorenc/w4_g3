@@ -15,14 +15,24 @@ The project builds from the Week 3 ETL pipeline, incorporating approximately 3 m
 
 ```mermaid
 flowchart LR
-    A[PostgreSQL] --> D[Python / Pandas ETL]
-    B[Policyholders CSV] --> D
-    C[Postcodes API] --> D
-    D --> E[Claims Summary]
-    E --> G[Databricks / PySpark]
-    F[Claim Events - Parquet] --> G
-    G --> H[PostgreSQL]
-    H --> I[Streamlit Dashboard]
+    A[("PostgreSQL Claims Data")] --> D["Week 3 ETL<br/>Python / Pandas"]
+    B[/"Policyholders CSV"/] --> D
+    C[/"Postcodes API"/] --> D
+    D --> E[/"Claims Summary CSV"/]
+    D --> I[("PostgreSQL<br/>w4_g3 Schema")]
+    E --> G["Databricks / PySpark<br/>Stage Durations & Aggregation"]
+    F[/"Claim Events<br/>8 Parquet Files<br/>~3 Million Rows"/] --> G
+    G --> H[/"Stage Bottlenecks CSV"/]
+    H --> I
+    I --> J(["Streamlit Dashboard"])
+
+    classDef source fill:#D6EBFF,stroke:#85B6E5,color:#294D70
+    classDef process fill:#FCE0EC,stroke:#DA91B1,color:#783D58
+    classDef output fill:#E9DDFB,stroke:#AC91D6,color:#584079
+
+    class A,B,C,F source
+    class D,G process
+    class E,H,I,J output
 ```
 ## Data Processing and Quality
 
