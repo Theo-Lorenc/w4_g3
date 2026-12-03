@@ -50,6 +50,7 @@ REGION_AVG_DAYS = """
     WHERE peril = ANY(:peril)
       AND stage = ANY(:stage)
       AND year BETWEEN :first_year AND :last_year
+      AND region <> 'Unknown'
     GROUP BY region
 """
 
