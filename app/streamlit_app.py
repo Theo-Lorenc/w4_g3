@@ -5,7 +5,8 @@ st.set_page_config(page_title="Dashboard", layout="wide")
 
 page = st.navigation([
     st.Page("app_pages/overview.py", title="Claims Bottleneck Dashboard", icon="📊", default=True),
-    st.Page("app_pages/page_2.py", title="page 2", icon="🗺️"),
+    st.Page("app_pages/regional_analysis.py", title="Regional Analysis", icon="🗺️"),
+    st.Page("app_pages/peril_analysis.py", title="Peril Analysis", icon="⚠️"),
 ])
 
 bounds = run_query("""
